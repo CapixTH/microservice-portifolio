@@ -6,9 +6,17 @@ import { Logger } from '@nestjs/common';
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
 
+  app.enableCors({
+    origin: '*',
+    methods: 'GET,HEAD,PUT,PATCH,POST,DELETE',
+    credentials: true,
+  });
+
   const config = new DocumentBuilder()
-    .setTitle('Minha API')
-    .setDescription('Documentação da API')
+    .setTitle('microservice-portifolio')
+    .setDescription(
+      'API para receber dados de formulário de contato e encaminhar, de forma formatada, para o e-mail configurado. Ideal para integração com portfólios e páginas pessoais.',
+    )
     .setVersion('1.0')
     // .addBearerAuth() // se usar JWT
     .build();

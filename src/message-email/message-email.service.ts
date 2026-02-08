@@ -1,25 +1,22 @@
 import { Injectable } from '@nestjs/common';
 import { CreateMessageEmailDto } from './dto/create-message-email.dto';
-import * as nodemailer from 'nodemailer';
+import sgMail from '@sendgrid/mail';
 
 @Injectable()
 export class MessageEmailService {
   async create(createMessageEmailDto: CreateMessageEmailDto) {
-    // Configuração do transporte
-    const transporter = nodemailer.createTransport({
-      host: process.env.EMAIL_HOST,
-      port: Number(process.env.EMAIL_PORT),
-      secure: false,
-      auth: {
-        user: process.env.EMAIL_USER,
-        pass: process.env.EMAIL_PASS,
-      },
-    });
+    sgMail.setApiKey(process.env.SENDGRID_API_KEY as string);
 
-    // Monta o conteúdo do e-mail
-    const mailOptions = {
-      from: `"Portfólio" <${process.env.EMAIL_USER}>`,
-      to: process.env.EMAIL_TO,
+    const to = process.env.EMAIL_TO;
+    const from = process.env.EMAIL_FROM;
+
+    if (!to || !from) {
+      throw new Error('EMAIL_TO ou EMAIL_FROM não definido no .env');
+    }
+
+    const msg = {
+      to,
+      from,
       subject: `Novo contato: ${createMessageEmailDto.nome}`,
       html: `
         <h3>Novo contato pelo portfólio</h3>
@@ -29,10 +26,14 @@ export class MessageEmailService {
         <p><b>Tipo de serviço:</b> ${createMessageEmailDto.tipoServico}</p>
         <p><b>Mensagem:</b><br>${createMessageEmailDto.mensagem}</p>
       `,
+    } as {
+      to: string;
+      from: string;
+      subject: string;
+      html: string;
     };
 
-    // Envia o e-mail
-    await transporter.sendMail(mailOptions);
+    await sgMail.send(msg);
 
     return { message: 'Mensagem enviada com sucesso!' };
   }
